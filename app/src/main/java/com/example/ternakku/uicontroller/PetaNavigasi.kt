@@ -18,6 +18,7 @@ import com.example.ternakku.view.HalamanLogin
 import com.example.ternakku.view.HalamanRegister
 import com.example.ternakku.view.HalamanHome
 import com.example.ternakku.view.HalamanProfil
+import com.example.ternakku.view.HalamanEntry
 import com.example.ternakku.viewmodel.AuthViewModel
 import com.example.ternakku.viewmodel.HewanViewModel
 import com.example.ternakku.viewmodel.PenyediaViewModel
@@ -41,6 +42,8 @@ fun PetaNavigasi(
             initialValue = null
         )
 
+    // PENGECEKAN SESI LOGIN DAN LOGOUT
+
     LaunchedEffect(token) {
 
         if (token == null) {
@@ -49,6 +52,7 @@ fun PetaNavigasi(
                 .currentDestination?.route
 
             if (
+                route != null &&
                 route != DestinasiLogin.route &&
                 route != DestinasiRegister.route
             ) {
@@ -71,7 +75,9 @@ fun PetaNavigasi(
         startDestination = DestinasiLogin.route
     ) {
 
+        // =====================================
         // HALAMAN LOGIN
+        // =====================================
 
         composable(DestinasiLogin.route) {
 
@@ -100,8 +106,9 @@ fun PetaNavigasi(
             )
         }
 
-
+        // =====================================
         // HALAMAN REGISTER
+        // =====================================
 
         composable(DestinasiRegister.route) {
 
@@ -118,8 +125,9 @@ fun PetaNavigasi(
             )
         }
 
-
+        // =====================================
         // HALAMAN HOME
+        // =====================================
 
         composable(DestinasiHome.route) {
 
@@ -138,7 +146,9 @@ fun PetaNavigasi(
 
                     navController.navigate(
                         DestinasiEntry.route
-                    )
+                    ) {
+                        launchSingleTop = true
+                    }
                 },
 
                 onDetailClick = { id ->
@@ -159,8 +169,9 @@ fun PetaNavigasi(
             )
         }
 
-
+        // =====================================
         // HALAMAN PROFIL
+        // =====================================
 
         composable(DestinasiProfil.route) {
 
@@ -179,26 +190,45 @@ fun PetaNavigasi(
 
                     navController.navigate(
                         DestinasiEntry.route
+                    ) {
+                        launchSingleTop = true
+                    }
+                }
+            )
+        }
+
+        // =====================================
+        // HALAMAN TAMBAH HEWAN
+        // =====================================
+
+        composable(DestinasiEntry.route) {
+
+            val hewanViewModel: HewanViewModel =
+                viewModel(
+                    factory = PenyediaViewModel.Factory
+                )
+
+            HalamanEntry(
+                viewModel = hewanViewModel,
+
+                onBack = {
+
+                    navController.popBackStack()
+                },
+
+                onSaveSuccess = {
+
+                    navController.popBackStack(
+                        DestinasiHome.route,
+                        inclusive = false
                     )
                 }
             )
         }
 
-
-        // HALAMAN TAMBAH SEMENTARA
-
-        composable(DestinasiEntry.route) {
-
-            HalamanSementara(
-                judul = "Tambah Hewan",
-                onBack = {
-                    navController.popBackStack()
-                }
-            )
-        }
-
-
+        // =====================================
         // HALAMAN DETAIL SEMENTARA
+        // =====================================
 
         composable(
             route = DestinasiDetail.routeWithArgs,
@@ -214,14 +244,16 @@ fun PetaNavigasi(
 
             HalamanSementara(
                 judul = "Detail Hewan",
+
                 onBack = {
                     navController.popBackStack()
                 }
             )
         }
 
-
+        // =====================================
         // HALAMAN EDIT SEMENTARA
+        // =====================================
 
         composable(
             route = DestinasiEdit.routeWithArgs,
@@ -237,6 +269,7 @@ fun PetaNavigasi(
 
             HalamanSementara(
                 judul = "Edit Hewan",
+
                 onBack = {
                     navController.popBackStack()
                 }
@@ -245,6 +278,9 @@ fun PetaNavigasi(
     }
 }
 
+// =====================================
+// HALAMAN SEMENTARA
+// =====================================
 
 @Composable
 private fun HalamanSementara(
@@ -254,6 +290,7 @@ private fun HalamanSementara(
 
     Surface(
         modifier = Modifier.fillMaxSize(),
+
         color = MaterialTheme.colorScheme.background
     ) {
 
@@ -272,15 +309,21 @@ private fun HalamanSementara(
 
             Text(
                 text = judul,
+
                 fontSize = 26.sp,
+
                 color = MaterialTheme.colorScheme.primary
             )
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(
+                modifier = Modifier.height(12.dp)
+            )
 
             Text("Halaman sedang disiapkan")
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(
+                modifier = Modifier.height(24.dp)
+            )
 
             Button(onClick = onBack) {
                 Text("Kembali")
