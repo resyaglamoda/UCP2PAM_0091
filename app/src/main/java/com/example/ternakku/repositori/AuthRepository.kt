@@ -16,6 +16,8 @@ class AuthRepository(
 
     val usernameFlow = tokenManager.usernameFlow
 
+    val emailFlow = tokenManager.emailFlow
+
     suspend fun login(
         email: String,
         password: String
@@ -30,7 +32,8 @@ class AuthRepository(
 
         tokenManager.saveSession(
             token = response.token,
-            username = response.user.username
+            username = response.user.username,
+            email = response.user.email ?: email.trim()
         )
 
         return response

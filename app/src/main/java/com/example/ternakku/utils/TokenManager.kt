@@ -15,8 +15,14 @@ private val Context.dataStore by preferencesDataStore(
 class TokenManager(private val context: Context) {
 
     companion object {
-        private val TOKEN_KEY = stringPreferencesKey("jwt_token")
-        private val USERNAME_KEY = stringPreferencesKey("username")
+        private val TOKEN_KEY =
+            stringPreferencesKey("jwt_token")
+
+        private val USERNAME_KEY =
+            stringPreferencesKey("username")
+
+        private val EMAIL_KEY =
+            stringPreferencesKey("email")
     }
 
     val tokenFlow: Flow<String?> =
@@ -29,13 +35,20 @@ class TokenManager(private val context: Context) {
             preferences[USERNAME_KEY]
         }
 
+    val emailFlow: Flow<String?> =
+        context.dataStore.data.map { preferences ->
+            preferences[EMAIL_KEY]
+        }
+
     suspend fun saveSession(
         token: String,
-        username: String
+        username: String,
+        email: String
     ) {
         context.dataStore.edit { preferences ->
             preferences[TOKEN_KEY] = token
             preferences[USERNAME_KEY] = username
+            preferences[EMAIL_KEY] = email
         }
     }
 
@@ -47,6 +60,7 @@ class TokenManager(private val context: Context) {
         context.dataStore.edit { preferences ->
             preferences.remove(TOKEN_KEY)
             preferences.remove(USERNAME_KEY)
+            preferences.remove(EMAIL_KEY)
         }
     }
 }

@@ -32,6 +32,8 @@ class AuthViewModel(
 
     val usernameFlow = repository.usernameFlow
 
+    val emailFlow = repository.emailFlow
+
     fun login(email: String, password: String) {
 
         if (_uiState.value.isLoading) return
@@ -172,7 +174,10 @@ class AuthViewModel(
         if (_uiState.value.isLoading) return
 
         viewModelScope.launch {
-            _uiState.value = AuthUiState(isLoading = true)
+
+            _uiState.value = AuthUiState(
+                isLoading = true
+            )
 
             try {
                 repository.logout()
@@ -182,6 +187,7 @@ class AuthViewModel(
                 throw e
 
             } catch (e: Exception) {
+
                 _uiState.value = AuthUiState(
                     errorMessage = "Logout gagal"
                 )
