@@ -1,5 +1,6 @@
 package com.example.ternakku.view
 
+import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -12,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -29,6 +31,9 @@ fun HalamanDetail(
     onEditClick: (Int) -> Unit,
     onDeleteSuccess: () -> Unit
 ) {
+
+    val context = LocalContext.current
+
     val uiState by viewModel.uiState
         .collectAsStateWithLifecycle()
 
@@ -36,13 +41,26 @@ fun HalamanDetail(
         mutableStateOf(false)
     }
 
+    // MENGAMBIL DATA HEWAN
+
     LaunchedEffect(hewanId) {
+
         viewModel.resetMessage()
         viewModel.getDetailHewan(hewanId)
     }
 
+    // NOTIFIKASI BERHASIL MENGHAPUS HEWAN
+
     LaunchedEffect(uiState.isSuccess) {
+
         if (uiState.isSuccess) {
+
+            Toast.makeText(
+                context,
+                "Hewan berhasil dihapus",
+                Toast.LENGTH_SHORT
+            ).show()
+
             viewModel.resetMessage()
             onDeleteSuccess()
         }
@@ -53,8 +71,10 @@ fun HalamanDetail(
             MaterialTheme.colorScheme.background,
 
         topBar = {
+
             TopAppBar(
                 title = {
+
                     Text(
                         text = "Detail Hewan",
                         fontWeight = FontWeight.Bold
@@ -62,10 +82,12 @@ fun HalamanDetail(
                 },
 
                 navigationIcon = {
+
                     IconButton(
                         onClick = onBack,
                         enabled = !uiState.isLoading
                     ) {
+
                         Text(
                             text = "‹",
                             fontSize = 34.sp
@@ -101,6 +123,7 @@ fun HalamanDetail(
 
                     contentAlignment = Alignment.Center
                 ) {
+
                     CircularProgressIndicator()
                 }
             }
@@ -178,7 +201,7 @@ fun HalamanDetail(
                             )
                     )
 
-                    // NAMA DAN HARGA
+                    // KARTU NAMA DAN HARGA
 
                     Card(
                         modifier = Modifier.fillMaxWidth(),
@@ -222,7 +245,9 @@ fun HalamanDetail(
                             )
 
                             Text(
-                                text = formatRupiah(hewan.harga),
+                                text = formatRupiah(
+                                    hewan.harga
+                                ),
 
                                 fontSize = 25.sp,
 
@@ -243,8 +268,11 @@ fun HalamanDetail(
                                 color = if (
                                     hewan.status == "tersedia"
                                 ) {
+
                                     Color(0xFFE1F0DF)
+
                                 } else {
+
                                     Color(0xFFF6C4CE)
                                 }
                             ) {
@@ -261,8 +289,11 @@ fun HalamanDetail(
                                     color = if (
                                         hewan.status == "tersedia"
                                     ) {
+
                                         Color(0xFF356444)
+
                                     } else {
+
                                         Color(0xFF7A2635)
                                     },
 
@@ -286,7 +317,7 @@ fun HalamanDetail(
                         fontWeight = FontWeight.Bold
                     )
 
-                    // INFORMASI DETAIL
+                    // INFORMASI DETAIL HEWAN
 
                     Card(
                         modifier = Modifier.fillMaxWidth(),
@@ -319,20 +350,26 @@ fun HalamanDetail(
                             ItemDetailHewan(
                                 judul = "Tanggal Lahir",
                                 isi = hewan.tanggalLahir
-                                    ?: "Tidak tersedia"
+                                    .orEmpty()
+                                    .ifBlank {
+                                        "Tidak tersedia"
+                                    }
                             )
 
                             GarisDetail()
 
                             ItemDetailHewan(
                                 judul = "Harga",
-                                isi = formatRupiah(hewan.harga)
+                                isi = formatRupiah(
+                                    hewan.harga
+                                )
                             )
 
                             GarisDetail()
 
                             ItemDetailHewan(
                                 judul = "Status",
+
                                 isi = hewan.status
                                     .replaceFirstChar {
                                         it.uppercase()
@@ -340,6 +377,8 @@ fun HalamanDetail(
                             )
                         }
                     }
+
+                    // PESAN ERROR
 
                     uiState.errorMessage?.let { pesan ->
 
@@ -359,6 +398,8 @@ fun HalamanDetail(
                         onClick = {
                             onEditClick(hewan.id)
                         },
+
+                        enabled = !uiState.isLoading,
 
                         shape = RoundedCornerShape(14.dp),
 
@@ -382,6 +423,8 @@ fun HalamanDetail(
                         onClick = {
                             showDeleteDialog = true
                         },
+
+                        enabled = !uiState.isLoading,
 
                         shape = RoundedCornerShape(14.dp),
 
@@ -413,7 +456,7 @@ fun HalamanDetail(
         }
     }
 
-    // DIALOG KONFIRMASI HAPUS
+    // DIALOG KONFIRMASI HAPUS HEWAN
 
     if (showDeleteDialog) {
 
@@ -423,6 +466,7 @@ fun HalamanDetail(
             },
 
             title = {
+
                 Text(
                     text = "Hapus Hewan?",
                     fontWeight = FontWeight.Bold
@@ -430,6 +474,7 @@ fun HalamanDetail(
             },
 
             text = {
+
                 Text(
                     "Apakah kamu yakin ingin menghapus " +
                             "${uiState.detailHewan?.nama.orEmpty()}? " +
@@ -441,15 +486,20 @@ fun HalamanDetail(
 
                 Button(
                     onClick = {
+
                         showDeleteDialog = false
+
                         viewModel.hapusHewan(hewanId)
                     },
+
+                    enabled = !uiState.isLoading,
 
                     colors = ButtonDefaults.buttonColors(
                         containerColor =
                             MaterialTheme.colorScheme.error
                     )
                 ) {
+
                     Text("Hapus")
                 }
             },
@@ -461,12 +511,15 @@ fun HalamanDetail(
                         showDeleteDialog = false
                     }
                 ) {
+
                     Text("Batal")
                 }
             }
         )
     }
 }
+
+// KOMPONEN INFORMASI DETAIL
 
 @Composable
 private fun ItemDetailHewan(
@@ -502,6 +555,8 @@ private fun ItemDetailHewan(
         )
     }
 }
+
+// GARIS PEMISAH INFORMASI
 
 @Composable
 private fun GarisDetail() {

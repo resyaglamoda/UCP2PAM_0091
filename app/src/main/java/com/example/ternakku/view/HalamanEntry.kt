@@ -1,5 +1,6 @@
 package com.example.ternakku.view
 
+import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -11,9 +12,9 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -33,6 +34,8 @@ fun HalamanEntry(
     onBack: () -> Unit,
     onSaveSuccess: () -> Unit
 ) {
+
+    val context = LocalContext.current
 
     val uiState by viewModel.uiState
         .collectAsStateWithLifecycle()
@@ -77,9 +80,18 @@ fun HalamanEntry(
         "Babi"
     )
 
+    // NOTIFIKASI BERHASIL MENAMBAHKAN HEWAN
+
     LaunchedEffect(uiState.isSuccess) {
 
         if (uiState.isSuccess) {
+
+            Toast.makeText(
+                context,
+                "Hewan berhasil ditambahkan",
+                Toast.LENGTH_SHORT
+            ).show()
+
             viewModel.resetMessage()
             onSaveSuccess()
         }
@@ -255,7 +267,8 @@ fun HalamanEntry(
                     modifier = Modifier
                         .fillMaxWidth()
                         .menuAnchor(
-                            ExposedDropdownMenuAnchorType.PrimaryNotEditable
+                            ExposedDropdownMenuAnchorType
+                                .PrimaryNotEditable
                         )
                 )
 
@@ -308,6 +321,7 @@ fun HalamanEntry(
                         onClick = {
                             showDatePicker = true
                         },
+
                         enabled = !uiState.isLoading
                     ) {
                         Text("Pilih")
@@ -442,13 +456,15 @@ fun HalamanEntry(
 
             Spacer(modifier = Modifier.height(4.dp))
 
-            // TOMBOL SIMPAN
+            // TOMBOL SIMPAN HEWAN
 
             Button(
                 onClick = {
 
                     if (tanggalLahir.isBlank()) {
+
                         showDatePicker = true
+
                     } else {
 
                         viewModel.tambahHewan(
@@ -474,7 +490,9 @@ fun HalamanEntry(
 
                     CircularProgressIndicator(
                         modifier = Modifier.size(24.dp),
+
                         color = Color.White,
+
                         strokeWidth = 2.dp
                     )
 
@@ -487,6 +505,8 @@ fun HalamanEntry(
                     )
                 }
             }
+
+            // TOMBOL BATAL
 
             OutlinedButton(
                 onClick = onBack,
@@ -510,7 +530,30 @@ fun HalamanEntry(
 
     if (showDatePicker) {
 
+        val formatter = remember {
+
+            SimpleDateFormat(
+                "yyyy-MM-dd",
+                Locale.US
+            ).apply {
+                timeZone = TimeZone.getTimeZone("UTC")
+                isLenient = false
+            }
+        }
+
+        val initialDate = remember(tanggalLahir) {
+
+            try {
+                formatter.parse(tanggalLahir)?.time
+            } catch (e: Exception) {
+                null
+            }
+        }
+
         val datePickerState = rememberDatePickerState(
+
+            initialSelectedDateMillis = initialDate,
+
             selectableDates = object : SelectableDates {
 
                 override fun isSelectableDate(
@@ -545,17 +588,10 @@ fun HalamanEntry(
                         datePickerState.selectedDateMillis
                             ?.let { millis ->
 
-                                val formatter =
-                                    SimpleDateFormat(
-                                        "yyyy-MM-dd",
-                                        Locale.US
-                                    )
-
-                                formatter.timeZone =
-                                    TimeZone.getTimeZone("UTC")
-
                                 tanggalLahir =
-                                    formatter.format(Date(millis))
+                                    formatter.format(
+                                        Date(millis)
+                                    )
                             }
 
                         showDatePicker = false

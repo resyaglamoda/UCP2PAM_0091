@@ -1,5 +1,6 @@
 package com.example.ternakku.view
 
+import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -13,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -33,6 +35,8 @@ fun HalamanEdit(
     onBack: () -> Unit,
     onUpdateSuccess: () -> Unit
 ) {
+
+    val context = LocalContext.current
 
     val uiState by viewModel.uiState
         .collectAsStateWithLifecycle()
@@ -84,6 +88,7 @@ fun HalamanEdit(
     // MENGAMBIL DATA HEWAN
 
     LaunchedEffect(hewanId) {
+
         viewModel.resetMessage()
         viewModel.getDetailHewan(hewanId)
     }
@@ -101,23 +106,32 @@ fun HalamanEdit(
         ) {
 
             nama = hewan.nama
+
             jenis = hewan.jenis
 
             tanggalLahir =
                 hewan.tanggalLahir.orEmpty()
 
             harga = hewan.harga.toString()
+
             status = hewan.status
 
             dataLoaded = true
         }
     }
 
-    // NAVIGASI SETELAH UPDATE
+    // NOTIFIKASI BERHASIL MEMPERBARUI HEWAN
 
     LaunchedEffect(uiState.isSuccess) {
 
         if (uiState.isSuccess) {
+
+            Toast.makeText(
+                context,
+                "Data hewan berhasil diperbarui",
+                Toast.LENGTH_SHORT
+            ).show()
+
             viewModel.resetMessage()
             onUpdateSuccess()
         }
@@ -131,6 +145,7 @@ fun HalamanEdit(
 
             TopAppBar(
                 title = {
+
                     Text(
                         text = "Edit Hewan",
 
@@ -145,6 +160,7 @@ fun HalamanEdit(
 
                         enabled = !uiState.isLoading
                     ) {
+
                         Text(
                             text = "‹",
                             fontSize = 34.sp
@@ -292,12 +308,13 @@ fun HalamanEdit(
                     modifier = Modifier.fillMaxWidth()
                 )
 
-                // JENIS HEWAN
+                // DROPDOWN JENIS HEWAN
 
                 ExposedDropdownMenuBox(
                     expanded = expanded,
 
                     onExpandedChange = {
+
                         if (!uiState.isLoading) {
                             expanded = !expanded
                         }
@@ -318,6 +335,7 @@ fun HalamanEdit(
                         },
 
                         trailingIcon = {
+
                             ExposedDropdownMenuDefaults
                                 .TrailingIcon(
                                     expanded = expanded
@@ -350,7 +368,9 @@ fun HalamanEdit(
                                 },
 
                                 onClick = {
+
                                     jenis = pilihan
+
                                     expanded = false
                                 }
                             )
@@ -386,6 +406,7 @@ fun HalamanEdit(
 
                             enabled = !uiState.isLoading
                         ) {
+
                             Text("Pilih")
                         }
                     },
@@ -395,7 +416,7 @@ fun HalamanEdit(
                     modifier = Modifier.fillMaxWidth()
                 )
 
-                // HARGA
+                // HARGA HEWAN
 
                 OutlinedTextField(
                     value = harga,
@@ -567,6 +588,8 @@ fun HalamanEdit(
                     }
                 }
 
+                // TOMBOL BATAL
+
                 OutlinedButton(
                     onClick = onBack,
 
@@ -578,6 +601,7 @@ fun HalamanEdit(
                         .fillMaxWidth()
                         .height(50.dp)
                 ) {
+
                     Text("Batal")
                 }
 
@@ -588,16 +612,19 @@ fun HalamanEdit(
         }
     }
 
-    // KALENDER TANGGAL LAHIR
+    // DIALOG KALENDER
 
     if (showDatePicker) {
 
         val formatter = remember {
+
             SimpleDateFormat(
                 "yyyy-MM-dd",
                 Locale.US
             ).apply {
+
                 timeZone = TimeZone.getTimeZone("UTC")
+
                 isLenient = false
             }
         }
@@ -605,8 +632,11 @@ fun HalamanEdit(
         val initialDate = remember(tanggalLahir) {
 
             try {
+
                 formatter.parse(tanggalLahir)?.time
+
             } catch (e: Exception) {
+
                 null
             }
         }
@@ -660,7 +690,9 @@ fun HalamanEdit(
 
                     enabled =
                         datePickerState.selectedDateMillis != null
+
                 ) {
+
                     Text("Pilih")
                 }
             },
@@ -672,6 +704,7 @@ fun HalamanEdit(
                         showDatePicker = false
                     }
                 ) {
+
                     Text("Batal")
                 }
             }
