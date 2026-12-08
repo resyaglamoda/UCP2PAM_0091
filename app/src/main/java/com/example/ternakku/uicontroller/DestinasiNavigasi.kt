@@ -25,13 +25,19 @@ object DestinasiEntry : DestinasiNavigasi {
 }
 
 object DestinasiDetail : DestinasiNavigasi {
+
     override val route = "detail"
+
     const val itemIdArg = "itemId"
+
     val routeWithArgs = "$route/{$itemIdArg}"
 }
 
 object DestinasiEdit : DestinasiNavigasi {
+
     override val route = "edit"
+
     const val itemIdArg = "itemId"
+
     val routeWithArgs = "$route/{$itemIdArg}"
 }

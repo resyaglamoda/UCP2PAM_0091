@@ -1,24 +1,21 @@
 package com.example.ternakku.uicontroller
 
-import androidx.compose.foundation.layout.*
-import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.navArgument
 import com.example.ternakku.view.HalamanLogin
 import com.example.ternakku.view.HalamanRegister
 import com.example.ternakku.view.HalamanHome
 import com.example.ternakku.view.HalamanProfil
 import com.example.ternakku.view.HalamanEntry
+import com.example.ternakku.view.HalamanDetail
+import com.example.ternakku.view.HalamanEdit
 import com.example.ternakku.viewmodel.AuthViewModel
 import com.example.ternakku.viewmodel.HewanViewModel
 import com.example.ternakku.viewmodel.PenyediaViewModel
@@ -42,30 +39,31 @@ fun PetaNavigasi(
             initialValue = null
         )
 
+    val backStackEntry by
+    navController.currentBackStackEntryAsState()
+
+    val currentRoute =
+        backStackEntry?.destination?.route
+
     // PENGECEKAN SESI LOGIN DAN LOGOUT
 
-    LaunchedEffect(token) {
+    LaunchedEffect(token, currentRoute) {
 
-        if (token == null) {
+        if (
+            token == null &&
+            currentRoute != null &&
+            currentRoute != DestinasiLogin.route &&
+            currentRoute != DestinasiRegister.route
+        ) {
 
-            val route = navController
-                .currentDestination?.route
-
-            if (
-                route != null &&
-                route != DestinasiLogin.route &&
-                route != DestinasiRegister.route
+            navController.navigate(
+                DestinasiLogin.route
             ) {
-
-                navController.navigate(
-                    DestinasiLogin.route
-                ) {
-                    popUpTo(navController.graph.id) {
-                        inclusive = true
-                    }
-
-                    launchSingleTop = true
+                popUpTo(navController.graph.id) {
+                    inclusive = true
                 }
+
+                launchSingleTop = true
             }
         }
     }
@@ -101,7 +99,9 @@ fun PetaNavigasi(
 
                     navController.navigate(
                         DestinasiRegister.route
-                    )
+                    ) {
+                        launchSingleTop = true
+                    }
                 }
             )
         }
@@ -155,7 +155,9 @@ fun PetaNavigasi(
 
                     navController.navigate(
                         "${DestinasiDetail.route}/$id"
-                    )
+                    ) {
+                        launchSingleTop = true
+                    }
                 },
 
                 onProfilClick = {
@@ -212,7 +214,6 @@ fun PetaNavigasi(
                 viewModel = hewanViewModel,
 
                 onBack = {
-
                     navController.popBackStack()
                 },
 
@@ -227,7 +228,7 @@ fun PetaNavigasi(
         }
 
         // =====================================
-        // HALAMAN DETAIL SEMENTARA
+        // HALAMAN DETAIL HEWAN
         // =====================================
 
         composable(
@@ -240,19 +241,48 @@ fun PetaNavigasi(
                     type = NavType.IntType
                 }
             )
-        ) {
 
-            HalamanSementara(
-                judul = "Detail Hewan",
+        ) { entry ->
+
+            val hewanId = requireNotNull(
+                entry.arguments
+            ).getInt(DestinasiDetail.itemIdArg)
+
+            val hewanViewModel: HewanViewModel =
+                viewModel(
+                    factory = PenyediaViewModel.Factory
+                )
+
+            HalamanDetail(
+                hewanId = hewanId,
+
+                viewModel = hewanViewModel,
 
                 onBack = {
                     navController.popBackStack()
+                },
+
+                onEditClick = { id ->
+
+                    navController.navigate(
+                        "${DestinasiEdit.route}/$id"
+                    ) {
+                        launchSingleTop = true
+                    }
+                },
+
+                onDeleteSuccess = {
+
+                    navController.popBackStack(
+                        DestinasiHome.route,
+                        inclusive = false
+                    )
                 }
             )
         }
 
         // =====================================
-        // HALAMAN EDIT SEMENTARA
+        // HALAMAN EDIT HEWAN
         // =====================================
 
         composable(
@@ -265,69 +295,41 @@ fun PetaNavigasi(
                     type = NavType.IntType
                 }
             )
-        ) {
 
-            HalamanSementara(
-                judul = "Edit Hewan",
+        ) { entry ->
+
+            val hewanId = requireNotNull(
+                entry.arguments
+            ).getInt(DestinasiEdit.itemIdArg)
+
+            val hewanViewModel: HewanViewModel =
+                viewModel(
+                    factory = PenyediaViewModel.Factory
+                )
+
+            HalamanEdit(
+                hewanId = hewanId,
+
+                viewModel = hewanViewModel,
 
                 onBack = {
                     navController.popBackStack()
+                },
+
+                onUpdateSuccess = {
+
+                    navController.popBackStack(
+                        DestinasiHome.route,
+                        inclusive = false
+                    )
+
+                    navController.navigate(
+                        "${DestinasiDetail.route}/$hewanId"
+                    ) {
+                        launchSingleTop = true
+                    }
                 }
             )
-        }
-    }
-}
-
-// =====================================
-// HALAMAN SEMENTARA
-// =====================================
-
-@Composable
-private fun HalamanSementara(
-    judul: String,
-    onBack: () -> Unit
-) {
-
-    Surface(
-        modifier = Modifier.fillMaxSize(),
-
-        color = MaterialTheme.colorScheme.background
-    ) {
-
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .safeDrawingPadding()
-                .padding(24.dp),
-
-            horizontalAlignment =
-                Alignment.CenterHorizontally,
-
-            verticalArrangement =
-                Arrangement.Center
-        ) {
-
-            Text(
-                text = judul,
-
-                fontSize = 26.sp,
-
-                color = MaterialTheme.colorScheme.primary
-            )
-
-            Spacer(
-                modifier = Modifier.height(12.dp)
-            )
-
-            Text("Halaman sedang disiapkan")
-
-            Spacer(
-                modifier = Modifier.height(24.dp)
-            )
-
-            Button(onClick = onBack) {
-                Text("Kembali")
-            }
         }
     }
 }
